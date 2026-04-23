@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Churn Analysis — Nakul Sharma</title>
+  <meta name="description"
+    content="An interactive dashboard exploring customer churn patterns, built as a data science portfolio project by Nakul Sharma." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">📊 ChurnLens</a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#dataset">Dataset</a></li>
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#insights">Insights</a></li>
+        <li><a href="#recommendations">Action Plan</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO ===================== -->
+  <header id="hero">
+    <!-- floating blobs for anti-gravity feel -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="hero-content">
+      <p class="hero-tag">Data Science Project</p>
+      <h1>Customer Churn Analysis<br /><span class="gradient-text">& Insights Dashboard</span></h1>
+      <p class="hero-subtitle">Understanding why customers leave — and how to stop it.</p>
+      <a href="#dashboard" class="btn-primary" id="ctaBtn">View Dashboard ↓</a>
+    </div>
+
+    <!-- floating stat cards -->
+    <div class="floating-cards">
+      <div class="float-card fc-1">
+        <span class="fc-num">26.5%</span>
+        <span class="fc-label">Avg Churn Rate</span>
+      </div>
+      <div class="float-card fc-2">
+        <span class="fc-num">7,043</span>
+        <span class="fc-label">Customers Studied</span>
+      </div>
+      <div class="float-card fc-3">
+        <span class="fc-num">3</span>
+        <span class="fc-label">Contract Types</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="about" class="section">
+    <div class="container">
+      <h2 class="section-title">What even <em>is</em> churn?</h2>
+      <div class="about-grid">
+        <div class="about-card glass-card fade-up">
+          <div class="about-icon">🚪</div>
+          <h3>The Problem</h3>
+          <p>
+            Okay so here's the deal — every time a customer cancels their subscription
+            or stops using a service, that's churn. And it hurts. A lot.
+            Acquiring a new customer can cost <strong>5–7× more</strong> than retaining
+            an existing one.
+          </p>
+        </div>
+        <div class="about-card glass-card fade-up" style="animation-delay:.12s">
+          <div class="about-icon">💸</div>
+          <h3>Why It Matters</h3>
+          <p>
+            For telecom, SaaS, and subscription businesses, even a small bump in
+            retention translates to massive revenue gains. We're talking millions
+            of dollars left on the table when companies ignore their churn numbers.
+            It's not just a metric — it's a survival signal.
+          </p>
+        </div>
+        <div class="about-card glass-card fade-up" style="animation-delay:.24s">
+          <div class="about-icon">🔍</div>
+          <h3>Our Approach</h3>
+          <p>
+            In this project I dug into a telecom dataset, sliced it every which way,
+            and pulled out patterns that actually explain <em>why</em> people leave.
+            No fancy ML models here (yet) — just honest exploratory analysis and
+            some charts that tell a pretty clear story.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DATASET ===================== -->
+  <section id="dataset" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">The Dataset</h2>
+      <p class="section-desc">
+        I'm working with a synthetic telecom customer dataset — 200 records with
+        8 features. Here's a peek at the first few rows. Nothing too wild, but
+        there's enough signal in here to find real patterns.
+      </p>
+
+      <div class="table-wrap glass-card fade-up">
+        <div class="table-scroll">
+          <table id="dataTable">
+            <thead>
+              <tr>
+                <th>CustomerID</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Tenure (mo)</th>
+                <th>Monthly Charges</th>
+                <th>Contract</th>
+                <th>Internet Service</th>
+                <th>Churn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- filled by JS -->
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Showing 15 of 200 records · <button id="showMoreBtn" class="link-btn">Show more ↓</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section id="dashboard" class="section">
+    <div class="container">
+      <h2 class="section-title">Interactive Dashboard</h2>
+      <p class="section-desc">
+        Explore the data yourself. Use the filters below to slice things by contract
+        type or internet service — the charts update in real time.
+      </p>
+
+      <!-- Filters -->
+      <div class="filters-bar glass-card fade-up">
+        <div class="filter-group">
+          <label for="filterContract">Contract Type</label>
+          <select id="filterContract">
+            <option value="All">All Contracts</option>
+            <option value="Month-to-month">Month-to-month</option>
+            <option value="One year">One year</option>
+            <option value="Two year">Two year</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterInternet">Internet Service</label>
+          <select id="filterInternet">
+            <option value="All">All Services</option>
+            <option value="Fiber optic">Fiber optic</option>
+            <option value="DSL">DSL</option>
+            <option value="None">No Internet</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterGender">Gender</label>
+          <select id="filterGender">
+            <option value="All">All</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <button class="btn-secondary" id="resetFilters">Reset</button>
+      </div>
+
+      <!-- KPI cards -->
+      <div class="kpi-row fade-up">
+        <div class="kpi-card glass-card">
+          <span class="kpi-value" id="kpiTotal">200</span>
+          <span class="kpi-label">Total Customers</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-value" id="kpiChurned">53</span>
+          <span class="kpi-label">Churned</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-value" id="kpiRate">26.5%</span>
+          <span class="kpi-label">Churn Rate</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-value" id="kpiAvgCharges">$64.8</span>
+          <span class="kpi-label">Avg Monthly Charges</span>
+        </div>
+      </div>
+
+      <!-- Chart grid -->
+      <div class="chart-grid">
+        <div class="chart-box glass-card fade-up">
+          <h3>Churn Distribution</h3>
+          <canvas id="chartPie"></canvas>
+        </div>
+        <div class="chart-box glass-card fade-up" style="animation-delay:.1s">
+          <h3>Monthly Charges vs Churn</h3>
+          <canvas id="chartBar"></canvas>
+        </div>
+        <div class="chart-box glass-card fade-up" style="animation-delay:.2s">
+          <h3>Tenure vs Churn Rate</h3>
+          <canvas id="chartLine"></canvas>
+        </div>
+        <div class="chart-box glass-card fade-up" style="animation-delay:.3s">
+          <h3>Contract Type vs Churn</h3>
+          <canvas id="chartStacked"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== INSIGHTS ===================== -->
+  <section id="insights" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Key Insights</h2>
+      <p class="section-desc">
+        After spending way too many hours staring at bar charts, here's what
+        actually jumped out at me.
+      </p>
+
+      <div class="insights-grid">
+        <div class="insight-card glass-card fade-up">
+          <div class="insight-number">01</div>
+          <h3>High bills = high risk</h3>
+          <p>
+            Customers paying over $70/month churn at almost double the rate of
+            those below $30. It's not rocket science — if people feel they're
+            overpaying for what they get, they'll bounce. The sweet spot seems
+            to be around $40–60/month where satisfaction peaks.
+          </p>
+        </div>
+
+        <div class="insight-card glass-card fade-up" style="animation-delay:.1s">
+          <div class="insight-number">02</div>
+          <h3>The first year is make-or-break</h3>
+          <p>
+            Customers with less than 12 months of tenure are significantly more
+            likely to churn. After the one-year mark, churn drops sharply. This
+            tells me the onboarding experience and early relationship-building
+            phase is where most companies are dropping the ball.
+          </p>
+        </div>
+
+        <div class="insight-card glass-card fade-up" style="animation-delay:.2s">
+          <div class="insight-number">03</div>
+          <h3>Month-to-month is a red flag</h3>
+          <p>
+            No surprise here honestly — month-to-month contracts have the highest
+            churn by a mile. Customers on yearly or two-year deals stick around
+            much longer. The flexibility of month-to-month is great for customers
+            but terrible for retention numbers.
+          </p>
+        </div>
+
+        <div class="insight-card glass-card fade-up" style="animation-delay:.3s">
+          <div class="insight-number">04</div>
+          <h3>Fiber optic users churn more</h3>
+          <p>
+            This one caught me off guard. You'd think premium service = happier
+            customers, but fiber optic subscribers actually churn at a higher rate
+            than DSL users. My theory? Higher expectations meet higher prices,
+            and if the service hiccups even once, they're gone.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RECOMMENDATIONS ===================== -->
+  <section id="recommendations" class="section">
+    <div class="container">
+      <h2 class="section-title">So… What Should We Do?</h2>
+      <p class="section-desc">
+        Data without action is just trivia. Here are concrete steps a business
+        could take based on what the numbers are telling us.
+      </p>
+
+      <div class="reco-grid">
+        <div class="reco-card glass-card fade-up">
+          <div class="reco-icon">🎁</div>
+          <h3>Incentivize Long-Term Plans</h3>
+          <p>
+            Offer meaningful discounts — not token 5% ones — for customers who
+            commit to annual or two-year contracts. Think "save 3 months free"
+            type deals. The data shows long-term contracts cut churn by over 60%.
+          </p>
+        </div>
+        <div class="reco-card glass-card fade-up" style="animation-delay:.1s">
+          <div class="reco-icon">🤝</div>
+          <h3>Fix the Onboarding</h3>
+          <p>
+            The first 12 months are critical. Set up a proper welcome sequence —
+            check-in calls at 30/60/90 days, make sure customers are actually
+            using what they're paying for. A dedicated success manager for
+            high-value accounts goes a long way.
+          </p>
+        </div>
+        <div class="reco-card glass-card fade-up" style="animation-delay:.2s">
+          <div class="reco-icon">⭐</div>
+          <h3>Launch a Loyalty Program</h3>
+          <p>
+            Reward tenure. After 6 months, 1 year, 2 years — give something back.
+            Could be service upgrades, exclusive perks, or just a genuine
+            thank-you email. People stay where they feel appreciated.
+          </p>
+        </div>
+        <div class="reco-card glass-card fade-up" style="animation-delay:.3s">
+          <div class="reco-icon">📞</div>
+          <h3>Proactive Outreach for At-Risk</h3>
+          <p>
+            Build an early warning system. Flag customers who match the churn
+            profile (high charges + short tenure + month-to-month) and reach out
+            before they leave. A proactive call beats a cancellation survey
+            every single time.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer id="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <p class="footer-brand">📊 ChurnLens</p>
+        <p class="footer-copy">Built by <strong>Ishika Sharma</strong> · 2026</p>
+        <p class="footer-note">A data science portfolio project. Not affiliated with any telecom company.</p>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com" target="_blank" rel="noopener" class="footer-link">GitHub ↗</a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener" class="footer-link">LinkedIn ↗</a>
+        <a href="mailto:Nakul@example.com" class="footer-link">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
